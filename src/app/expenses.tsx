@@ -1,2 +1,5 @@
-import { ComingSoonScreen } from '@/components/coming-soon-screen';
-export default function ExpensesScreen() { return <ComingSoonScreen title="Expenses" />; }
+import { ExpenseManagement } from '@/components/expense-management';
+
+export default function ExpensesScreen() {
+  return <ExpenseManagement />;
+}
