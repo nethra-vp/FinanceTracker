@@ -1,2 +1,5 @@
-import { ComingSoonScreen } from '@/components/coming-soon-screen';
-export default function PeopleScreen() { return <ComingSoonScreen title="People" />; }
+import { PeopleManagement } from '@/components/people-management';
+
+export default function PeopleScreen() {
+  return <PeopleManagement />;
+}
