@@ -38,7 +38,7 @@ export default function AppTabs() {
 
 export function TabButton({ children, isFocused, icon, ...props }: TabTriggerSlotProps & { icon: string }) {
   return (
-    <Pressable {...(props as any)} style={({ pressed }) => pressed && styles.pressed}>
+    <Pressable {...(props as any)} style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
       <ThemedView
         type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
         style={styles.tabButtonView}>
@@ -74,6 +74,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     borderRadius: Spacing.three,
     flexDirection: 'row',
+    justifyContent: 'space-evenly',
     alignItems: 'center',
     width: '100%',
     gap: Spacing.one,
@@ -82,12 +83,14 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
+  tabButton: { flex: 1, alignItems: 'center' },
   tabButtonView: {
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.two,
     borderRadius: Spacing.two,
     alignItems: 'center',
     flex: 1,
+    width: '100%',
   },
   tabIcon: { fontSize: 14, lineHeight: 17 },
 });
