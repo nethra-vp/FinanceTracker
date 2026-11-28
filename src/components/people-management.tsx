@@ -2,8 +2,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFinance, type Person } from '@/context/finance-store';
 
-type Person = { id: string; name: string; photoUri?: string };
 type ViewMode = 'list' | 'form' | 'profile';
 
 function Avatar({ person, size = 48 }: { person?: Person; size?: number }) {
@@ -14,7 +14,7 @@ function Avatar({ person, size = 48 }: { person?: Person; size?: number }) {
 
 export function PeopleManagement() {
   const insets = useSafeAreaInsets();
-  const [people, setPeople] = useState<Person[]>([]);
+  const { people, addPerson, updatePerson, deletePerson: removePerson } = useFinance();
   const [mode, setMode] = useState<ViewMode>('list');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -27,10 +27,10 @@ export function PeopleManagement() {
   async function choosePhoto() { const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 }); if (!result.canceled) setPhotoUri(result.assets[0].uri); }
   function savePerson() {
     const cleanName = name.trim(); if (!cleanName) { setNameError('Enter a name to continue.'); return; }
-    if (selectedId) { setPeople((current) => current.map((person) => person.id === selectedId ? { ...person, name: cleanName, photoUri } : person)); setMode('profile'); return; }
-    const newPerson = { id: Date.now().toString(), name: cleanName, photoUri }; setPeople((current) => [...current, newPerson]); setSelectedId(newPerson.id); setMode('profile');
+    if (selectedId) { updatePerson({ id: selectedId, name: cleanName, photoUri }); setMode('profile'); return; }
+    const newPerson = addPerson({ name: cleanName, photoUri }); setSelectedId(newPerson.id); setMode('profile');
   }
-  function deletePerson() { if (!selected) return; const remove = () => { setPeople((current) => current.filter((person) => person.id !== selected.id)); setSelectedId(null); setMode('list'); }; if (Platform.OS === 'web') { if (typeof window === 'undefined' || window.confirm(`Delete ${selected.name}? This person will be removed from your people list.`)) remove(); return; } Alert.alert('Delete person?', `${selected.name} will be removed from your people list.`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: remove }]); }
+  function deletePerson() { if (!selected) return; const remove = () => { removePerson(selected.id); setSelectedId(null); setMode('list'); }; if (Platform.OS === 'web') { if (typeof window === 'undefined' || window.confirm(`Delete ${selected.name}? Their lending transactions will also be removed.`)) remove(); return; } Alert.alert('Delete person?', `${selected.name} and their lending transactions will be removed.`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: remove }]); }
   const pageStyle = [styles.content, { paddingTop: topPadding, paddingBottom: 120 + insets.bottom }];
   if (mode === 'form') return <Page><ScrollView contentContainerStyle={pageStyle} keyboardShouldPersistTaps="handled"><FormHeader title={selectedId ? 'Edit person' : 'Add person'} onBack={() => setMode(selectedId ? 'profile' : 'list')} /><View style={styles.formCard}><Text style={styles.inputLabel}>PROFILE PICTURE <Text style={styles.optional}>(OPTIONAL)</Text></Text><View style={styles.photoRow}><Pressable onPress={choosePhoto} hitSlop={10} accessibilityRole="button" accessibilityLabel={photoUri ? 'Change profile picture' : 'Add profile picture'} style={styles.photoPicker}><Avatar person={photoUri ? { id: 'preview', name, photoUri } : undefined} size={80} /><View style={styles.photoAdd}><Text style={styles.photoAddText}>+</Text></View></Pressable><View style={styles.photoActions}><Text style={styles.photoHint}>Tap + to {photoUri ? 'change' : 'add'} a photo</Text>{photoUri && <Pressable onPress={() => setPhotoUri(undefined)}><Text style={styles.removeText}>Remove photo</Text></Pressable>}</View></View><Text style={styles.inputLabel}>NAME</Text><TextInput autoFocus value={name} onChangeText={(value) => { setName(value); setNameError(''); }} placeholder="e.g. Riya Kapoor" placeholderTextColor="#64748B" style={[styles.input, nameError && styles.inputError]} returnKeyType="done" onSubmitEditing={savePerson} />{nameError ? <Text style={styles.errorText}>{nameError}</Text> : null}</View><View style={styles.formButtons}><Pressable style={styles.cancelButton} onPress={() => setMode(selectedId ? 'profile' : 'list')}><Text style={styles.cancelText}>Cancel</Text></Pressable><Pressable style={styles.saveButton} onPress={savePerson}><Text style={styles.saveText}>Save person</Text></Pressable></View></ScrollView></Page>;
   if (mode === 'profile' && selected) return <Page><ScrollView contentContainerStyle={pageStyle}><FormHeader title="Person profile" onBack={() => setMode('list')} /><View style={styles.profileHero}><Avatar person={selected} size={90} /><Text style={styles.profileName}>{selected.name}</Text><Text style={styles.profileHint}>Your shared money activity will appear here.</Text><View style={styles.profileActions}><Pressable style={styles.outlineButton} onPress={openEditPerson}><Text style={styles.outlineButtonText}>Edit person</Text></Pressable><Pressable style={styles.deleteButton} onPress={deletePerson}><Text style={styles.deleteText}>Delete</Text></Pressable></View></View><Text style={styles.sectionLabel}>FINANCIAL ACTIVITY</Text><View style={styles.placeholderCard}><View style={styles.placeholderIcon}><Text style={styles.placeholderIconText}>₹</Text></View><Text style={styles.placeholderTitle}>Nothing to show yet</Text><Text style={styles.placeholderCopy}>Lending, borrowing, repayments, and balances for {selected.name.split(' ')[0]} will appear here.</Text></View></ScrollView></Page>;

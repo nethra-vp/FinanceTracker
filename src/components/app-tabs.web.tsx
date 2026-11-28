@@ -24,6 +24,9 @@ export default function AppTabs() {
           <TabTrigger name="people" href={'/people' as never} asChild>
             <TabButton icon="♙">People</TabButton>
           </TabTrigger>
+          <TabTrigger name="lending" href={'/lending' as never} asChild>
+            <TabButton icon="₹">Lending</TabButton>
+          </TabTrigger>
           <TabTrigger name="expenses" href={'/expenses' as never} asChild>
             <TabButton icon="◇">Expenses</TabButton>
           </TabTrigger>

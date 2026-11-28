@@ -1,0 +1,128 @@
+{
+  "planHash": "c34609b9c9119410c63f2f2cc9315e682a089c0a7cfad427a97af258e89869f1",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-11-27T18:04:25.4909664Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "tsc-no-emit",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "",
+        "durationMs": 5743
+      },
+      {
+        "name": "changed-files-lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "",
+        "durationMs": 9002
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E financetracker@1.0.0 test\r\n\u003E node --test tests/finance-store.test.cjs\r\n\r\nTAP version 13\r\n# Subtest: parses valid INR values and rejects invalid or unsafe amounts\r\nok 1 - parses valid INR values and rejects invalid or unsafe amounts\r\n  ---\r\n  duration_ms: 1.2288\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: validates and formats transaction dates\r\nok 2 - validates and formats transaction dates\r\n  ---\r\n  duration_ms: 2.0439\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: keeps receivable and payable balances separate per person\r\nok 3 - keeps receivable and payable balances separate per person\r\n  ---\r\n  duration_ms: 1.5303\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: caps Repayment Received to remaining lent amount\r\nok 4 - caps Repayment Received to remaining lent amount\r\n  ---\r\n  duration_ms: 22.4343\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: allows Repayment Made overpayment and reports negative payable\r\nok 5 - allows Repayment Made overpayment and reports negative payable\r\n  ---\r\n  duration_ms: 0.5657\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: editing excludes the original and validates changed type and person\r\nok 6 - editing excludes the original and validates changed type and person\r\n  ---\r\n  duration_ms: 0.4318\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: blocks principal deletion that leaves received repayments above lent principal\r\nok 7 - blocks principal deletion that leaves received repayments above lent principal\r\n  ---\r\n  duration_ms: 0.3652\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: blocks borrowed principal deletion that leaves repayments made above borrowed principal\r\nok 8 - blocks borrowed principal deletion that leaves repayments made above borrowed principal\r\n  ---\r\n  duration_ms: 0.1515\r\n  type: \u0027test\u0027\r\n  ...\r\n1..8\r\n# tests 8\r\n# suites 0\r\n# pass 8\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 539.8852\r\n",
+        "durationMs": 1608,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "lending-route-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022en\u0022\u003E\u003Chead\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1, shrink-to-fit=no\u0022/\u003E\u003Cmeta http-equiv=\u0022X-UA-Compatible\u0022 content=\u0022IE=edge\u0022/\u003E\u003Clink rel=\u0022preload\u0022 href=\u0022/node_modules/expo-router/entry.bundle?platform=web\u0026amp;dev=true\u0026amp;hot=false\u0026amp;lazy=true\u0026amp;transform.asyncRoutes=true\u0026amp;transform.routerRoot=src%2Fapp\u0026amp;transform.reactCompiler=true\u0022 as=\u0022script\u0022/\u003E\u003Cstyle id=\u0022expo-reset\u0022\u003E#root,body,html{height:100%}body{overflow:hidden}#root{display:flex}\u003C/style\u003E\u003Cstyle id=\u0022react-native-stylesheet\u0022\u003E[stylesheet-group=\u00220\u0022]{}\nbody{margin:0;}\nbutton::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0;}\nhtml{-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:rgba(0,0,0,0);}\ninput::-webkit-search-cancel-button,input::-webkit-search-decoration,input::-webkit-search-results-button,input::-webkit-search-results-decoration{display:none;}\n[stylesheet-group=\u00221\u0022]{}\n.css-accessibilityImage-9pa8cd{bottom:0px;height:100%;left:0px;opacity:0;position:absolute;right:0px;top:0px;width:100%;z-index:-1;}\n.css-text-146c3p1{background-color:rgba(0,0,0,0.00);border:0 solid black;box-sizing:border-box;color:rgba(0,0,0,1.00);display:inline;font:14px -apple-system,BlinkMacSystemFont,\u0022Segoe UI\u0022,Roboto,Helvetica,Arial,sans-serif;list-style:none;margin:0px;padding:0px;position:relative;text-align:start;text-decoration:none;white-space:pre-wrap;word-wrap:break-word;}\n.css-textHasAncestor-1jxf684{background-color:rgba(0,0,0,0.00);border:0 solid black;box-sizing:border-box;color:inherit;display:inline;font:inherit;list-style:none;margin:0px;padding:0px;position:relative;text-align:inherit;text-decoration:none;white-space:inherit;word-wrap:break-word;}\n.css-textinput-11aywtz{-moz-appearance:textfield;-webkit-appearance:none;background-color:rgba(0,0,0,0.00);border-bottom-left-radius:0px;border-bottom-right-radius:0px;border-top-left-radius:0px;border-top-right-radius:0px;border:0 solid black;box-sizing:border-box;font:14px -apple-system,BlinkMacSystemFont,\u0022Segoe UI\u0022,Roboto,Helvetica,Arial,sans-serif;margin:0px;padding:0px;resize:none;}\n.css-view-g5y9jx{align-content:flex-start;align-items:stretch;background-color:rgba(0,0,0,0.00);border:0 solid black;box-sizing:border-box;display:flex;flex-basis:auto;flex-direction:column;flex-shrink:0;list-style:none;margin:0px;min-height:0px;min-width:0px;padding:0px;position:relative;text-decoration:none;z-index:0;}\n[stylesheet-group=\u00222\u0022]{}\n.r-borderColor-11mg6pl{border-bottom-color:rgba(255,255,255,1.00);border-left-color:rgba(255,255,255,1.00);border-right-color:rgba(255,255,255,1.00);border-top-color:rgba(255,255,255,1.00);}\n.r-borderColor-1awa8pu{border-bottom-color:rgba(101,119,134,1.00);border-left-color:rgba(101,119,134,1.00);border-right-color:rgba(101,119,134,1.00);border-top-color:rgba(101,119,134,1.00);}\n.r-borderColor-1d4xg89{border-bottom-color:rgba(170,184,194,1.00);border-left-color:rgba(170,184,194,1.00);border-right-color:rgba(170,184,194,1.00);border-top-color:rgba(170,184,194,1.00);}\n.r-borderColor-1jyn79y{border-bottom-color:rgba(0,150,136,1.00);border-left-color:rgba(0,150,136,1.00);border-right-color:rgba(0,150,136,1.00);border-top-color:rgba(0,150,136,1.00);}\n.r-borderColor-1rvyss1{border-bottom-color:rgba(255,255,255,0.20);border-left-color:rgba(255,255,255,0.20);border-right-color:rgba(255,255,255,0.20);border-top-color:rgba(255,255,255,0.20);}\n.r-borderColor-1wq0cks{border-bottom-color:rgba(51,65,85,1.00);border-left-color:rgba(51,65,85,1.00);border-right-color:rgba(51,65,85,1.00);border-top-color:rgba(51,65,85,1.00);}\n.r-borderColor-4a18lf{border-bottom-color:rgba(255,0,0,1.00);border-left-color:rgba(255,0,0,1.00);border-right-color:rgba(255,0,0,1.00);border-top-color:rgba(255,0,0,1.00);}\n.r-borderColor-60ke3l{border-bottom-color:rgba(0,128,0,1.00);border-left-color:rgba(0,128,0,1.00);border-right-color:rgba(0,128,0,1.00);border-top-color:rgba(0,128,0,1.00);}\n.r-borderColor-9x6qib{border-bottom-color:rgba(204,214,221,1.00);border-left-color:rgba(204,214,221,1.00);border-right-col\n\u2026[truncated]",
+        "durationMs": 20536
+      }
+    ],
+    "executions": [
+      {
+        "source": "tsc-no-emit",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npx.CMD",
+        "args": [
+          "tsc",
+          "--noEmit"
+        ],
+        "cwd": "C:\\Users\\prabh\\Music\\Finance Tracker\\FinanceTracker",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "changed-files-lint",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npx.CMD",
+        "args": [
+          "eslint",
+          "src/context/finance-store.tsx",
+          "src/components/lending-management.tsx",
+          "src/components/finance-dashboard.tsx",
+          "src/components/app-tabs.web.tsx",
+          "tests/finance-store.test.cjs"
+        ],
+        "cwd": "C:\\Users\\prabh\\Music\\Finance Tracker\\FinanceTracker",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\prabh\\Music\\Finance Tracker\\FinanceTracker",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "lending-route-200",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "web",
+          "--",
+          "--port",
+          "8083"
+        ],
+        "cwd": "C:\\Users\\prabh\\Music\\Finance Tracker\\FinanceTracker",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}
