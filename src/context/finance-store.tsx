@@ -4,8 +4,9 @@ export type Person = { id: string; name: string; photoUri?: string };
 export type TransactionType = 'lent' | 'borrowed' | 'repaymentReceived' | 'repaymentMade';
 export type LendingTransaction = { id: string; personId: string; type: TransactionType; amountPaise: number; description: string; createdAt: string };
 export type TransactionInput = Omit<LendingTransaction, 'id' | 'createdAt'> & Partial<Pick<LendingTransaction, 'id' | 'createdAt'>>;
-export type TransactionValidation = { valid: true } | { valid: false; message: string; maxAmountPaise?: number };
-export type OutstandingBalances = { receivablePaise: number; payablePaise: number };
+export type TransactionValidation = { valid: true } | { valid: false; message: string };
+export type OutstandingBalances = { receivablePaise: number; payablePaise: number; netBalancePaise: number };
+export type PersonFinancialSummary = Record<TransactionType, number> & OutstandingBalances;
 
 type Store = { people: Person[]; transactions: LendingTransaction[]; addPerson: (person: Omit<Person, 'id'>) => Person; updatePerson: (person: Person) => void; deletePerson: (id: string) => void; saveTransaction: (transaction: TransactionInput) => TransactionValidation; deleteTransaction: (id: string) => TransactionValidation };
 const FinanceContext = createContext<Store | null>(null);
@@ -69,9 +70,21 @@ export function balanceFor(transactions: LendingTransaction[]) { const t = total
 
 export function outstandingFor(transactions: LendingTransaction[], personId: string): OutstandingBalances {
   const totals = totalsFor(transactions.filter((item) => item.personId === personId));
+  const receivableSidePaise = totals.lent - totals.repaymentReceived;
+  const payableSidePaise = totals.borrowed - totals.repaymentMade;
+  const netBalancePaise = receivableSidePaise - payableSidePaise;
   return {
-    receivablePaise: totals.lent - totals.repaymentReceived,
-    payablePaise: totals.borrowed - totals.repaymentMade,
+    receivablePaise: Math.max(0, netBalancePaise),
+    payablePaise: Math.max(0, -netBalancePaise),
+    netBalancePaise,
+  };
+}
+
+export function financialSummaryFor(transactions: LendingTransaction[], personId: string): PersonFinancialSummary {
+  const personTransactions = transactions.filter((item) => item.personId === personId);
+  return {
+    ...totalsFor(personTransactions),
+    ...outstandingFor(personTransactions, personId),
   };
 }
 
@@ -87,17 +100,6 @@ function safeTotalsFor(transactions: LendingTransaction[], personId: string): Re
   return totals;
 }
 
-function maximumRepayment(totals: Record<TransactionType, number>, type: TransactionType): number | null {
-  if (type === 'repaymentReceived') return totals.lent - totals.repaymentReceived;
-  return null;
-}
-
-export function maximumRepaymentPaise(transactions: LendingTransaction[], personId: string, type: TransactionType, excludeId?: string): number {
-  const totals = safeTotalsFor(transactions.filter((item) => item.id !== excludeId), personId);
-  if (!totals) return 0;
-  return Math.max(0, maximumRepayment(totals, type) ?? 0);
-}
-
 export function validateTransactionChange(transactions: LendingTransaction[], transaction: TransactionInput): TransactionValidation {
   if (!transaction.personId) return { valid: false, message: 'Choose a person.' };
   if (!Number.isSafeInteger(transaction.amountPaise) || transaction.amountPaise <= 0) {
@@ -110,15 +112,6 @@ export function validateTransactionChange(transactions: LendingTransaction[], tr
   const baseline = safeTotalsFor(withoutOriginal, transaction.personId);
   if (!baseline) return { valid: false, message: 'The transaction totals exceed the supported safe amount.' };
 
-  const maxAmountPaise = maximumRepayment(baseline, transaction.type);
-  if (maxAmountPaise !== null && transaction.amountPaise > maxAmountPaise) {
-    return {
-      valid: false,
-      message: `This repayment exceeds the outstanding amount of ${formatINR(Math.max(0, maxAmountPaise))}.`,
-      maxAmountPaise: Math.max(0, maxAmountPaise),
-    };
-  }
-
   const affectedPersonIds = new Set([transaction.personId, original?.personId].filter((value): value is string => Boolean(value)));
   for (const personId of affectedPersonIds) {
     const proposed = personId === transaction.personId
@@ -126,10 +119,9 @@ export function validateTransactionChange(transactions: LendingTransaction[], tr
       : withoutOriginal;
     const totals = safeTotalsFor(proposed, personId);
     if (!totals) return { valid: false, message: 'The transaction totals exceed the supported safe amount.' };
-    if (totals.lent - totals.repaymentReceived < 0) {
-      return { valid: false, message: 'This change would make repayments received exceed the outstanding amount lent.' };
-    }
-    if (!Number.isSafeInteger(totals.lent - totals.repaymentReceived) || !Number.isSafeInteger(totals.borrowed - totals.repaymentMade)) {
+    const receivablePaise = totals.lent - totals.repaymentReceived;
+    const payablePaise = totals.borrowed - totals.repaymentMade;
+    if (!Number.isSafeInteger(receivablePaise) || !Number.isSafeInteger(payablePaise) || !Number.isSafeInteger(receivablePaise - payablePaise)) {
       return { valid: false, message: 'The resulting outstanding balance exceeds the supported safe amount.' };
     }
   }

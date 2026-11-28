@@ -22,7 +22,6 @@ financeModule._compile(compiled, sourcePath);
 
 const {
   dateInputValue,
-  maximumRepaymentPaise,
   outstandingFor,
   toPaise,
   transactionTimestamp,
@@ -54,7 +53,7 @@ test('validates and formats transaction dates', () => {
   assert.match(dateInputValue('2026-11-27T12:00:00.000Z'), /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test('keeps receivable and payable balances separate per person', () => {
+test('calculates the signed net balance independently for each person', () => {
   const transactions = [
     transaction('lent', 'person-a', 'lent', 100000),
     transaction('borrowed', 'person-a', 'borrowed', 80000),
@@ -62,37 +61,54 @@ test('keeps receivable and payable balances separate per person', () => {
     transaction('made', 'person-a', 'repaymentMade', 20000),
   ];
   assert.deepEqual(outstandingFor(transactions, 'person-a'), {
-    receivablePaise: 60000,
-    payablePaise: 60000,
+    receivablePaise: 0,
+    payablePaise: 0,
+    netBalancePaise: 0,
   });
   assert.deepEqual(outstandingFor(transactions, 'person-b'), {
     receivablePaise: 0,
     payablePaise: 0,
+    netBalancePaise: 0,
   });
 });
 
-test('caps Repayment Received to remaining lent amount', () => {
+test('allows Repayment Received above lent principal and reverses the balance', () => {
   const transactions = [
-    transaction('lent', 'person-a', 'lent', 100000),
-    transaction('received', 'person-a', 'repaymentReceived', 40000),
+    transaction('lent', 'person-a', 'lent', 19000),
   ];
-  assert.equal(maximumRepaymentPaise(transactions, 'person-a', 'repaymentReceived'), 60000);
-  assert.equal(validateTransactionChange(transactions, proposed('repaymentReceived', 60000)).valid, true);
-  assert.equal(validateTransactionChange(transactions, proposed('repaymentReceived', 60001)).valid, false);
-});
-
-test('allows Repayment Made overpayment and reports negative payable', () => {
-  const transactions = [
-    transaction('borrowed', 'person-a', 'borrowed', 30000),
-    transaction('made', 'person-a', 'repaymentMade', 20000),
-  ];
-  assert.equal(validateTransactionChange(transactions, proposed('repaymentMade', 40000)).valid, true);
+  assert.equal(validateTransactionChange(transactions, proposed('repaymentReceived', 20000)).valid, true);
   assert.deepEqual(outstandingFor([
     ...transactions,
-    transaction('overpayment', 'person-a', 'repaymentMade', 20000),
+    transaction('received', 'person-a', 'repaymentReceived', 20000),
   ], 'person-a'), {
     receivablePaise: 0,
-    payablePaise: -10000,
+    payablePaise: 1000,
+    netBalancePaise: -1000,
+  });
+});
+
+test('partial and final repayments reduce receivable to zero', () => {
+  const lent = transaction('lent', 'person-a', 'lent', 19000);
+  const partial = transaction('partial', 'person-a', 'repaymentReceived', 10000);
+  assert.equal(outstandingFor([lent, partial], 'person-a').receivablePaise, 9000);
+  const final = transaction('final', 'person-a', 'repaymentReceived', 9000);
+  assert.deepEqual(outstandingFor([lent, partial, final], 'person-a'), {
+    receivablePaise: 0,
+    payablePaise: 0,
+    netBalancePaise: 0,
+  });
+});
+
+test('Repayment Made overpayment reverses payable into receivable', () => {
+  const borrowed = transaction('borrowed', 'person-a', 'borrowed', 19000);
+  assert.equal(validateTransactionChange([borrowed], proposed('repaymentMade', 20000)).valid, true);
+  assert.deepEqual(outstandingFor([
+    borrowed,
+    transaction('made', 'person-a', 'repaymentMade', 20000),
+  ], 'person-a'), {
+    receivablePaise: 1000,
+    payablePaise: 0,
+    netBalancePaise: 1000,
   });
 });
 
@@ -102,9 +118,14 @@ test('editing excludes the original and validates changed type and person', () =
     transaction('received', 'person-a', 'repaymentReceived', 40000),
   ];
   assert.equal(validateTransactionChange(transactions, proposed('repaymentReceived', 100000, 'person-a', 'received')).valid, true);
-  assert.equal(validateTransactionChange(transactions, proposed('repaymentReceived', 100001, 'person-a', 'received')).valid, false);
+  assert.equal(validateTransactionChange(transactions, proposed('repaymentReceived', 100001, 'person-a', 'received')).valid, true);
   assert.equal(validateTransactionChange(transactions, proposed('borrowed', 20000, 'person-b', 'received')).valid, true);
-  assert.equal(validateTransactionChange(transactions, proposed('repaymentReceived', 1000, 'person-b', 'received')).valid, false);
+  const moved = [
+    ...transactions.filter((item) => item.id !== 'received'),
+    transaction('received', 'person-b', 'borrowed', 20000),
+  ];
+  assert.equal(outstandingFor(moved, 'person-a').receivablePaise, 100000);
+  assert.equal(outstandingFor(moved, 'person-b').payablePaise, 20000);
 });
 
 test('blocks principal deletion that leaves received repayments above lent principal', () => {
