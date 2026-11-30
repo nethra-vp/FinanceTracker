@@ -1,5 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dateInputValue, financialSummaryFor, formatINR, toPaise, transactionTimestamp, useFinance, type LendingTransaction, type Person, type TransactionType } from '@/context/finance-store';
@@ -37,6 +38,10 @@ export function PeopleManagement() {
   const selectedTransactions = selected ? transactions.filter((item) => item.personId === selected.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : [];
   const financialSummary = selected ? financialSummaryFor(transactions, selected.id) : null;
   const topPadding = Platform.OS === 'web' ? 36 : Math.max(36, insets.top + 18);
+  useFocusEffect(useCallback(() => {
+    setSelectedId(null);
+    setMode('list');
+  }, []));
   function openNewPerson() { setSelectedId(null); setName(''); setPhotoUri(undefined); setNameError(''); setMode('form'); }
   function openEditPerson() { if (!selected) return; setName(selected.name); setPhotoUri(selected.photoUri); setNameError(''); setMode('form'); }
   async function choosePhoto() { const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 }); if (!result.canceled) setPhotoUri(result.assets[0].uri); }

@@ -20,9 +20,11 @@
       "args": [
         "eslint",
         "src/context/finance-store.tsx",
-        "src/components/lending-management.tsx",
         "src/components/finance-dashboard.tsx",
+        "src/components/people-management.tsx",
         "src/components/app-tabs.web.tsx",
+        "src/components/app-tabs.tsx",
+        "src/app/reports.tsx",
         "tests/finance-store.test.cjs"
       ],
       "verificationMethod": "exit-code",
@@ -34,16 +36,16 @@
       "kind": "process",
       "command": "npm",
       "args": ["test"],
-      "verificationMethod": "test-results",
+      "verificationMethod": "exit-code",
       "expected": "0",
       "timeoutSeconds": 300
     },
     {
-      "name": "lending-route-200",
+      "name": "people-route-200",
       "kind": "http-probe",
       "startCommand": "npm",
       "startArgs": ["run", "web", "--", "--port", "8083"],
-      "url": "http://localhost:8083/lending",
+      "url": "http://localhost:8083/people",
       "verificationMethod": "http-status",
       "expected": "200",
       "timeoutSeconds": 120
