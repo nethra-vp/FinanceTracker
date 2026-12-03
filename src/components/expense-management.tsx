@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFinance, type ExpenseCategory, type ExpenseRecord } from '@/context/finance-store';
 
-type Category = 'Groceries' | 'Shopping';
-type Expense = { id: string; name: string; amount: number; category: Category; date: string; notes: string };
+type Category = ExpenseCategory;
+type Expense = ExpenseRecord;
 type Mode = 'list' | 'form';
 
 const categories: Category[] = ['Groceries', 'Shopping'];
@@ -14,7 +15,7 @@ const monthLabel = (value: Date) => value.toLocaleDateString('en-IN', { month: '
 
 export function ExpenseManagement() {
   const insets = useSafeAreaInsets();
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const { expenses, addExpense, updateExpense, deleteExpense: removeExpense } = useFinance();
   const [mode, setMode] = useState<Mode>('list');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -36,12 +37,13 @@ export function ExpenseManagement() {
   function saveExpense() {
     const parsedAmount = Number(amount);
     if (!name.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError('Enter a name, a valid amount, and a date in YYYY-MM-DD format.'); return; }
-    const value: Expense = { id: editingId ?? Date.now().toString(), name: name.trim(), amount: parsedAmount, category, date, notes: notes.trim() };
-    setExpenses((current) => editingId ? current.map((expense) => expense.id === editingId ? value : expense) : [...current, value]);
+    const value: Expense = { id: editingId ?? '', name: name.trim(), amount: parsedAmount, category, date, notes: notes.trim() };
+    if (editingId) updateExpense(value);
+    else addExpense({ name: value.name, amount: value.amount, category: value.category, date: value.date, notes: value.notes });
     setMode('list');
   }
   function deleteExpense(expense: Expense) {
-    const remove = () => setExpenses((current) => current.filter((item) => item.id !== expense.id));
+    const remove = () => removeExpense(expense.id);
     if (Platform.OS === 'web') { if (typeof window === 'undefined' || window.confirm(`Delete ${expense.name}? This expense will be removed.`)) remove(); return; }
     Alert.alert('Delete expense?', `${expense.name} will be removed from your expenses.`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: remove }]);
   }

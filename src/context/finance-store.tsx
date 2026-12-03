@@ -1,6 +1,8 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
 export type Person = { id: string; name: string; photoUri?: string };
+export type ExpenseCategory = 'Groceries' | 'Shopping';
+export type ExpenseRecord = { id: string; name: string; amount: number; category: ExpenseCategory; date: string; notes: string };
 export type TransactionType = 'lent' | 'borrowed' | 'repaymentReceived' | 'repaymentMade';
 export type LendingTransaction = { id: string; personId: string; type: TransactionType; amountPaise: number; description: string; createdAt: string };
 export type TransactionInput = Omit<LendingTransaction, 'id' | 'createdAt'> & Partial<Pick<LendingTransaction, 'id' | 'createdAt'>>;
@@ -8,15 +10,16 @@ export type TransactionValidation = { valid: true } | { valid: false; message: s
 export type OutstandingBalances = { receivablePaise: number; payablePaise: number; netBalancePaise: number };
 export type PersonFinancialSummary = Record<TransactionType, number> & OutstandingBalances;
 
-type Store = { people: Person[]; transactions: LendingTransaction[]; addPerson: (person: Omit<Person, 'id'>) => Person; updatePerson: (person: Person) => void; deletePerson: (id: string) => void; saveTransaction: (transaction: TransactionInput) => TransactionValidation; deleteTransaction: (id: string) => TransactionValidation };
+type Store = { people: Person[]; transactions: LendingTransaction[]; expenses: ExpenseRecord[]; addPerson: (person: Omit<Person, 'id'>) => Person; updatePerson: (person: Person) => void; deletePerson: (id: string) => void; saveTransaction: (transaction: TransactionInput) => TransactionValidation; deleteTransaction: (id: string) => TransactionValidation; addExpense: (expense: Omit<ExpenseRecord, 'id'>) => ExpenseRecord; updateExpense: (expense: ExpenseRecord) => void; deleteExpense: (id: string) => void };
 const FinanceContext = createContext<Store | null>(null);
 const id = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [people, setPeople] = useState<Person[]>([]);
   const [transactions, setTransactions] = useState<LendingTransaction[]>([]);
+  const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
   const value = useMemo<Store>(() => ({
-    people, transactions,
+    people, transactions, expenses,
     addPerson: (person) => { const added = { ...person, id: id() }; setPeople((current) => [...current, added]); return added; },
     updatePerson: (person) => setPeople((current) => current.map((item) => item.id === person.id ? person : item)),
     deletePerson: (personId) => { setPeople((current) => current.filter((item) => item.id !== personId)); setTransactions((current) => current.filter((item) => item.personId !== personId)); },
@@ -35,7 +38,10 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       setTransactions((current) => current.filter((item) => item.id !== transactionId));
       return validation;
     },
-  }), [people, transactions]);
+    addExpense: (expense) => { const added = { ...expense, id: id() }; setExpenses((current) => [...current, added]); return added; },
+    updateExpense: (expense) => setExpenses((current) => current.map((item) => item.id === expense.id ? expense : item)),
+    deleteExpense: (expenseId) => setExpenses((current) => current.filter((item) => item.id !== expenseId)),
+  }), [people, transactions, expenses]);
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 }
 export function useFinance() { const value = useContext(FinanceContext); if (!value) throw new Error('useFinance must be used inside FinanceProvider'); return value; }

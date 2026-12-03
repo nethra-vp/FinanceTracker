@@ -20,6 +20,8 @@
       "args": [
         "eslint",
         "src/context/finance-store.tsx",
+        "src/context/expense-report.ts",
+        "src/components/expense-management.tsx",
         "src/components/finance-dashboard.tsx",
         "src/components/people-management.tsx",
         "src/components/app-tabs.web.tsx",
@@ -41,11 +43,11 @@
       "timeoutSeconds": 300
     },
     {
-      "name": "people-route-200",
+      "name": "reports-route-200",
       "kind": "http-probe",
       "startCommand": "npm",
       "startArgs": ["run", "web", "--", "--port", "8083"],
-      "url": "http://localhost:8083/people",
+      "url": "http://localhost:8083/reports",
       "verificationMethod": "http-status",
       "expected": "200",
       "timeoutSeconds": 120
